@@ -11,16 +11,31 @@ import config from './config';
  * @param {object} cartContext - The current state of the cart to pass as context.
  * @returns {Promise<object>} The response from the AI.
  */
-export const fetchChatbotResponse = async (message, cartContext) => {
-  console.log('STUB: fetchChatbotResponse', { message, cartContext });
-  // TODO: Implement actual API call to FastAPI/LangGraph endpoint
-  // return await fetch(config.langGraphEndpoint, { ... });
-  
-  return {
-    text: "This is a placeholder response from the frontend stub.",
-    actions: []
-  };
+export const fetchChatbotResponse = async (message, products) => {
+  try {
+    const response = await fetch('http://localhost:8000/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message: message, products: products })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Error communicating with AI:", error);
+    return {
+      text: "Sorry, I am having trouble connecting to the server right now.",
+      actions: []
+    };
+  }
 };
+
 
 /**
  * Synchronizes the frontend cart state with the SQLite database.
@@ -30,7 +45,7 @@ export const fetchChatbotResponse = async (message, cartContext) => {
 export const syncCartToSQLite = async (cartItems) => {
   console.log('STUB: syncCartToSQLite', { cartItems });
   // TODO: Implement API call to update the cart in the SQLite DB
-  
+
   return true;
 };
 
@@ -42,6 +57,6 @@ export const syncCartToSQLite = async (cartItems) => {
 export const vectorSearchProducts = async (query) => {
   console.log('STUB: vectorSearchProducts', { query });
   // TODO: Implement vector search via backend endpoint
-  
+
   return [];
 };

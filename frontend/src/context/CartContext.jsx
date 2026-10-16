@@ -74,27 +74,31 @@ export const CartProvider = ({ children }) => {
     let returnedItem = null;
     let orderOriginId = null;
 
-    setOrders(prevOrders => {
-      return prevOrders.map(order => {
-        const itemIndex = order.items.findIndex(item => item.orderItemId === orderItemId);
-        if (itemIndex > -1) {
-          returnedItem = order.items[itemIndex];
-          orderOriginId = order.id;
-          
-          const updatedItems = order.items.filter(item => item.orderItemId !== orderItemId);
-          const newTotal = updatedItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-          
-          return {
-            ...order,
-            items: updatedItems,
-            total: newTotal
-          };
-        }
-        return order;
-      });
-    });
+    for (const order of orders) {
+      const item = order.items.find(i => i.orderItemId === orderItemId);
+      if (item) {
+        returnedItem = item;
+        orderOriginId = order.id;
+        break;
+      }
+    }
 
     if (returnedItem) {
+      setOrders(prevOrders => {
+        return prevOrders.map(order => {
+          if (order.id === orderOriginId) {
+            const updatedItems = order.items.filter(item => item.orderItemId !== orderItemId);
+            const newTotal = updatedItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            return {
+              ...order,
+              items: updatedItems,
+              total: newTotal
+            };
+          }
+          return order;
+        });
+      });
+
       setReturns(prevReturns => [
         {
           ...returnedItem,
